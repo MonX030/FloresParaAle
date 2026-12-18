@@ -24,6 +24,7 @@
   button { background: #21131c; color: #ffd9eb; border: 1px solid #915575; border-radius: 30px; padding: 12px 22px; font: inherit; cursor: pointer; }
   button:hover, button:focus-visible { background: #2e1a27; outline: none; }
   dialog { background: #180f16; color: #ffe5ef; border: 1px solid #9c627f; border-radius: 20px; width: min(88%, 420px); padding: 30px; text-align: center; line-height: 1.8; }
+  dialog { max-height: 85dvh; overflow-y: auto; }
   dialog::backdrop { background: #000b; }
 </style>
 </head>
@@ -235,7 +236,7 @@ function draw(now) {
   const [zoom, focusY] = camera(t);
   const wantCell = Math.max(baseCell, Math.round(baseCell * (1 + 2.4 * (zoom - 1))));
   if (wantCell !== cell) setupGrid(wantCell);
-  const scale = Math.min(W / 6.9, H / 11.0) * zoom;
+  const scale = Math.min(W / 8.4, H / 12.5) * zoom;
   const reveal = clamp01(t / 4);
   const revealY = -5.2 + 8 * reveal, revealD = .2 + .8 * reveal;
   depth.fill(-1e9);
@@ -261,7 +262,7 @@ function draw(now) {
   }
   // Mariposa rosa que vuela alrededor del ramo
   const ba = t * .9, bx = 1.9 * sin(ba), bz = 2 * cos(ba), by = 2.4 + .25 * sin(t * 2);
-  const flap = .35 + .65 * Math.abs(sin(t * 9));
+  const flap = .48 + .52 * Math.abs(sin(t * 9));
   for (const sign of [-1, 1])
     for (let i = 0; i < 32; i++) for (let j = 0; j < 35; j++) {
       const x = i / 31, z = j / 17 - 1, rr = Math.hypot(x, z), ang = Math.atan2(z, x);
@@ -269,21 +270,11 @@ function draw(now) {
       if (rr > lim) continue;
       let co = mix([255, 198, 232], [237, 69, 159], clamp01(rr));
       if (rr > lim * .86) co = [112, 27, 80];
-      plot(bx + sign * x * .7 * flap, by + x * .5 * (1 - flap), bz + z * .7,
+      plot(bx + sign * x * .85 * flap * cy, by + z * .62 + x * .25 * (1 - flap), bz + sign * x * .85 * flap * sy,
            co[0] | 0, co[1] | 0, co[2] | 0, 6);
     }
 
-  // Tapar huequitos: una celda vacía entre dos llenas hereda el color vecino
-  for (let gy = 1; gy < rows; gy++) for (let gx = 1; gx < cols; gx++) {
-    const idx = gy * cols + gx;
-    if (depth[idx] > -1e8) continue;
-    if (depth[idx - 1] > -1e8 && depth[idx - cols] > -1e8) {
-      depth[idx] = depth[idx - 1];
-      colors[idx] = colors[idx - 1];
-      mats[idx] = mats[idx - 1];
-    }
-  }
-
+  // Preserve the silhouette; do not propagate pixels into empty cells.
   ctx.fillStyle = '#050505';
   ctx.fillRect(0, 0, W, H);
   ctx.font = 'bold ' + Math.round(cell * (cell >= 8 ? 1.15 : 1)) + 'px monospace';
