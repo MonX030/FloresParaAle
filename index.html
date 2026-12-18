@@ -188,7 +188,7 @@ function setupGrid(cellPx) {
 }
 function resize() {
   W = canvas.width = Math.min(960, Math.round(innerWidth * 2));
-  H = canvas.height = Math.round(W * innerHeight / innerWidth);
+  H = canvas.height = Math.round(W * canvas.clientHeight / Math.max(1, canvas.clientWidth));
   baseCell = Math.max(3, Math.round(W / 150));
   setupGrid(baseCell);
 }
@@ -236,7 +236,7 @@ function draw(now) {
   const [zoom, focusY] = camera(t);
   const wantCell = Math.max(baseCell, Math.round(baseCell * (1 + 2.4 * (zoom - 1))));
   if (wantCell !== cell) setupGrid(wantCell);
-  const scale = Math.min(W / 8.4, H / 12.5) * zoom;
+  const scale = Math.min(W / 8.8, H / 13.0) * zoom;
   const reveal = clamp01(t / 4);
   const revealY = -5.2 + 8 * reveal, revealD = .2 + .8 * reveal;
   depth.fill(-1e9);
@@ -257,7 +257,7 @@ function draw(now) {
   }
 
   for (let i = 0; i < N; i++) {
-    if (D[i] > revealD || Y[i] > revealY) continue;
+    if (reveal < 1 && (D[i] > revealD || Y[i] > revealY)) continue;
     plot(X[i], Y[i], Z[i], R[i], G[i], B[i], M[i]);
   }
   // Mariposa rosa que vuela alrededor del ramo
@@ -279,14 +279,14 @@ function draw(now) {
   ctx.fillRect(0, 0, W, H);
   ctx.font = 'bold ' + Math.round(cell * (cell >= 8 ? 1.15 : 1)) + 'px monospace';
   ctx.textBaseline = 'top';
-  const words = cell >= 8; // de cerca se dibuja la palabra completa
+  const words = false; // de cerca se dibuja la palabra completa
   for (let idx = 0; idx < depth.length; idx++) {
     if (depth[idx] < -1e8) continue;
     const gx = idx % cols, gy = (idx / cols) | 0;
     const x = gx * cell, y = gy * cell, v = colors[idx];
     const r = v >> 16, g = (v >> 8) & 255, b = v & 255;
     ctx.fillStyle = 'rgb(' + ((r * .42) | 0) + ',' + ((g * .42) | 0) + ',' + ((b * .42) | 0) + ')';
-    ctx.fillRect(x, y, cell, cell);
+    ctx.fillRect(x, y, cell * .86, cell * .86);
     ctx.fillStyle = 'rgb(' + r + ',' + g + ',' + b + ')';
     const token = TOKENS[mats[idx]];
     if (words) {
