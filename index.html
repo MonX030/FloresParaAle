@@ -226,7 +226,7 @@ function camera(t) {
   if (cyc > 5 && cyc <= 7) k = smooth((cyc - 5) / 2);
   else if (cyc > 7 && cyc <= 11) k = 1;
   else if (cyc > 11 && cyc <= 13) k = 1 - smooth((cyc - 11) / 2);
-  return [1 + 1.6 * k, 2.5 * k];
+  return [1 + .75 * k, 1.7 * k];
 }
 
 let start = performance.now(), prev = 0;
@@ -239,7 +239,7 @@ function draw(now) {
   const yaw = .52 + (reducedMotion ? 0 : t * .25) + drag;
   const cy = cos(yaw), sy = sin(yaw), ct = cos(.48), st = sin(.48);
   const [zoom, focusY] = camera(t);
-  const wantCell = Math.max(baseCell, Math.round(baseCell * (1 + 1.5 * (zoom - 1))));
+  const wantCell = Math.max(baseCell, Math.round(baseCell * (1 + 2.4 * (zoom - 1))));
   if (wantCell !== cell) setupGrid(wantCell);
   const scale = Math.min(W / 6.4, H / 10.2) * zoom;
   const reveal = clamp01(t / 4);
@@ -266,7 +266,7 @@ function draw(now) {
     plot(X[i], Y[i], Z[i], R[i], G[i], B[i], M[i]);
   }
   // Mariposa rosa que vuela alrededor del ramo
-  const ba = t * .9, bx = 2.3 * sin(ba), bz = 2 * cos(ba), by = 2.25 + .25 * sin(t * 2);
+  const ba = t * .9, bx = 1.9 * sin(ba), bz = 2 * cos(ba), by = 2.4 + .25 * sin(t * 2);
   const flap = .35 + .65 * Math.abs(sin(t * 9));
   for (const sign of [-1, 1])
     for (let i = 0; i < 32; i++) for (let j = 0; j < 35; j++) {
@@ -292,7 +292,7 @@ function draw(now) {
 
   ctx.fillStyle = '#050505';
   ctx.fillRect(0, 0, W, H);
-  ctx.font = 'bold ' + cell + 'px monospace';
+  ctx.font = 'bold ' + Math.round(cell * (cell >= 8 ? 1.15 : 1)) + 'px monospace';
   ctx.textBaseline = 'top';
   const words = cell >= 8; // de cerca se dibuja la palabra completa
   for (let idx = 0; idx < depth.length; idx++) {
